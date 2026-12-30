@@ -1,5 +1,6 @@
-input.csv
-input - RAW.csv
+customers.xls
+invoices.csv
+products.csv
 
 # History files
 .Rhistory
