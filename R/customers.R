@@ -18,3 +18,17 @@ getNewCustomers <- \(invoices, customers) {
     dplyr::filter(!`Customer Name` %in% customers)
   return(bake_customers)
 }
+
+# Create new Custoemrs
+createCustomers <- \(invoices,
+                     customers,
+                     output_file = here::here("2_new_customers.csv")) {
+  new_customers <- getNewCustomers(invoices, customers)
+  new_customers <- new_customers |> dplyr::rename(`Name` = `Customer Name`,
+                                                  `Email` = `Customer Email`,
+                                                  `Phone` = `Customer Phone`)
+  if(nrow(new_customers) != 0) {
+    readr::write_csv(new_customers, output_file)
+  }
+  return(invisible(new_customers))
+}

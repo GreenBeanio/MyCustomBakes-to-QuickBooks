@@ -3,7 +3,7 @@ readProducts <- \(filename = here::here("products.csv")) {
   # Read file
   products <- readr::read_csv(filename, show_col_types = FALSE)
   # Filter Fields
-  products <- products |> dplyr::pull(`Product/Service Name`)
+  products <- products |> dplyr::select(`Product/Service Name`, `Category`)
   return(products)
 }
 
@@ -21,8 +21,9 @@ splitItems <- \(item) {
     t_amount[ind_item] <- cur_item[2]
     t_produt[ind_item] <- stringr::str_trim(cur_item[3])
   }
+  # Removes bad characters from product names
   item <- tibble::tibble(amount = as.integer(t_amount),
-                         product = t_produt)
+                         product = removeQBCharacters(t_produt))
   return(item)
 }
 
@@ -47,8 +48,43 @@ getProducts <- \(invoices) {
 }
 
 # Gets Products that need to be created
-getNewProducts <- \(items, products) {
-  separated <- do.call(rbind, items)
-  separated <- separated[[2]] |> unique() |> setdiff(products)
-  return(separated)
+getNewProducts <- \(items, products, dummy_product = "MyCustomBakes Sale") {
+  items <- do.call(rbind, items)
+  items <- c(dummy_product, items[[2]]) |> unique() |> setdiff(products$`Product/Service Name`)
+  return(items)
+}
+
+# Create Products
+createProducts <- \(products,
+                    category = "Cookie",
+                    type = "Non-Inventory", #Service,
+                    account = "Cookie Sales",
+                    include_description = TRUE,
+                    output_file = here::here("3_new_products.csv")) {
+  new_products <- tibble::tibble(
+    `Product/Service name` = products,
+    `Category` = category,
+    `Item type` = type,
+    `Income account` = account,
+    `Sales description` = ifelse(include_description,
+                                 "Generated from MyCustomBakes",
+                                 NULL))
+  readr::write_csv(new_products, output_file)
+  return(invisible(new_products))
+}
+
+# Create rename df
+renameProducts <- \(products, new_products) {
+  rename_df <- rbind(
+    products,
+    new_products |>
+      dplyr::rename(`Product/Service Name` = `Product/Service name`) |>
+      dplyr::select(`Product/Service Name`, `Category`)) |>
+    dplyr::mutate(
+      `New Name` =
+        ifelse(is.na(`Category`) | `Category` == "",
+               `Product/Service Name`,
+               glue::glue("{`Category`}:{`Product/Service Name`}"))) |>
+    dplyr::select(`New Name`, `Product/Service Name`)
+  return(rename_df)
 }
