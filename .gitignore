@@ -1,6 +1,9 @@
-customers.xls
-invoices.csv
-products.csv
+*customers.xls
+*customers.csv
+*invoices.csv
+*products.csv
+*accounts.csv
+*sales.xls
 
 # History files
 .Rhistory
