@@ -9,7 +9,8 @@ readInvoices <- \(filename = here::here("invoices.csv"),
   # Filter Fields
   invoices <- invoices |> dplyr::select(
     `Order Number`, `Customer Name`, `Order Date`, `Fulfillment Date`, `Total`,
-    `Items`, `Customer Email`, `Customer Phone`)
+    `Items`, `Customer Email`, `Customer Phone`, `Payment Status`,
+    `Payment Method`, `Collected`, `Amount Due`)
   # Select Dates
   invoices <- invoices |> dplyr::filter(
     (`Order Date` >= start_date & `Order Date` <= end_date) |
@@ -68,6 +69,19 @@ processInvoices <- \(invoices, sales) {
   return(invoices)
 }
 
+# Invoice Payment
+verificationInvoice <- \(invoices,
+                         output_file = here::here("0_invoice_payments.csv")) {
+  invoices <- invoices |> dplyr::select(
+    `Order Number`, `Original Order Number`, `Order Date`, `Fulfillment Date`,
+    `Customer Name`, `Total`, `Collected`, `Amount Due`, `Payment Status`,
+    `Payment Method`) |>
+    dplyr::rename(`QuickBooks` = `Order Number`,
+                  `MyCustomBakes` = `Original Order Number`)
+  readr::write_csv(invoices, output_file)
+  return(invisible(invoices))
+}
+
 # Join processed products to the invoice
 joinInvoiceProducts <- \(invoices, products) {
   # I could get away with just using cbind or dplyr::bind_cols, but joining
@@ -81,11 +95,11 @@ joinInvoiceProducts <- \(invoices, products) {
 # Expand Invoices
 expandInvoices <- \(invoices, products,
                     dummy_product = "MyCustomBakes Sale") {
-  proc_invoices <- joinInvoiceProducts(invoices, products)
-  proc_invoices <- proc_invoices |> dplyr::arrange(`Order Date`)
+  invoices <- joinInvoiceProducts(invoices, products)
+  invoices <- invoices |> dplyr::arrange(`Order Date`)
   new_invoice <- list()
-  for(ind_row in 1:nrow(proc_invoices)) {
-    cur_row <- proc_invoices[ind_row, ]
+  for(ind_row in 1:nrow(invoices)) {
+    cur_row <- invoices[ind_row, ]
     items <- cur_row$Items[[1]]
     cur_items <- tibble::tibble(
       `InvoiceNo` = cur_row$`Order Number`,

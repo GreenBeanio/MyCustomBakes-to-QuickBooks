@@ -24,6 +24,9 @@ accounts <- readAccounts()
 # Process invoices
 invoices <- processInvoices(invoices, sales)
 
+# Get verification invoice
+verfication_invoice <- verificationInvoice(invoices)
+
 # Getting New Accounts
 new_account <- createAccount(accounts = accounts, name = product_income_account)
 

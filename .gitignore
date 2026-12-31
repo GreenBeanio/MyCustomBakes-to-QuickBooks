@@ -4,6 +4,7 @@
 *products.csv
 *accounts.csv
 *sales.xls
+*invoice_payments.csv
 
 # History files
 .Rhistory
