@@ -24,7 +24,8 @@ readInvoices <- \(filename = here::here("invoices.csv"),
 # Read Sales (Invoices from QuickBooks)
 readSales <- \(filename = here::here("sales.xls")) {
   sales <- readxl::read_xls(here::here("sales.xls"), skip = 1)
-  sales <- sales |> dplyr::select(`Date`, `No.`, `Customer`, `Amount`) |>
+  sales <- sales |> dplyr::filter(Type == "Invoice") |>
+    dplyr::select(`Date`, `No.`, `Customer`, `Amount`) |>
     dplyr::mutate(`Date` = lubridate::mdy(`Date`),
                   `No.` = as.numeric(`No.`)) |>
     dplyr::rename(
