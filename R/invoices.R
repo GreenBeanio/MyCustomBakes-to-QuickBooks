@@ -1,4 +1,26 @@
-# Reads the Invoice from MyCustomBakes
+#' Reads the Invoice from MyCustomBakes
+#'
+#' This should be export from MyCustomBakes > Invoices
+#'
+#' @param filename A csv file consisting of at least the columns `Order Number`,
+#' `Customer Name`, `Order Date`, `Fulfillment Date`, `Total`, `Items`,
+#' `Customer Email`, `Customer Phone`, `Payment Status`, `Payment Method`,
+#' `Collected`, `Amount Due`, and `Status`, by default it will use
+#'  `invoices.csv` from your working directory
+#'
+#' @returns
+#' A dataframe with `Order Number`, `Customer Name`, `Order Date`,
+#' `Fulfillment Date`, `Total`, `Items`,  `Customer Email`, `Customer Phone`,
+#' `Payment Status`, `Payment Method`, `Collected`, and `Amount Due`
+#'
+#' @examples
+#' \dontrun{invoices <- readInvoices()}
+#'
+#' @importFrom  here here
+#' @importFrom readr read_csv
+#' @importFrom dplyr filter select mutate
+#'
+#' @export
 readInvoices <- \(filename = here::here("invoices.csv"),
                   start_date,
                   end_date) {
@@ -21,7 +43,25 @@ readInvoices <- \(filename = here::here("invoices.csv"),
   return(invoices)
 }
 
-# Read Sales (Invoices from QuickBooks)
+#' Read Sales Invoices from QuickBooks
+#'
+#' This should be export from QuickBooks > Sales & Get Paid > Sales transactions
+#'
+#' @param filename A xls file consisting of at least the columns `Date`,
+#' `No.`, `Customer`, `Amount`, and `Type`, by default it will use `sales.xls`
+#' from your working directory
+#'
+#' @returns
+#' A dataframe with `Order Number`, `Order Date`, `Customer Name`, and `Total`
+#'
+#' @examples
+#' \dontrun{sales <- readSales()}
+#'
+#' @importFrom  here here
+#' @importFrom readxl read_xls
+#' @importFrom dplyr filter select mutate rename
+#'
+#' @export
 readSales <- \(filename = here::here("sales.xls")) {
   sales <- readxl::read_xls(here::here("sales.xls"), skip = 1)
   sales <- sales |> dplyr::filter(Type == "Invoice") |>
@@ -36,7 +76,23 @@ readSales <- \(filename = here::here("sales.xls")) {
   return(sales)
 }
 
-# Remove existing invoices
+#' Remove existing invoices
+#'
+#' Removes MyCustomBakes invoices that already exist in QuickBooks.
+#'
+#' Identical meaning that the `Order Number`, `Order Date`, `Customer Name`,
+#' and `Total` are identical.
+#'
+#' @param invoices A data frame from [readInvoices()]
+#' @param sales A data frame from [readSales()]
+#'
+#' @returns
+#' The `invoices` tibble with any identical invoices from QuickBooks removed.
+#'
+#' @examples
+#' \dontrun{invoices <- removeExistingInvoices(invoices, sales)}
+#'
+#' @importFrom dplyr anti_join
 removeExistingInvoices <- \(invoices, sales) {
   invoices <- invoices |> dplyr::anti_join(sales,
                                            dplyr::join_by(
@@ -47,11 +103,27 @@ removeExistingInvoices <- \(invoices, sales) {
   return(invoices)
 }
 
-# Pad out invoice numbers that already exist in QuickBooks
+#' Repalce Used Invoices
+#'
+#' Pads out MyCustomBakes invoice numbers that already exist in QuickBooks
+#'
+#' Maintains the original order number for reconcilliation.
+#' Increases from the largest existing invoice in QuickBooks because
+#' when you make an invoice in QuickBooks it will increase from the
+#' largest existing invoice number.
+#'
+#' @param invoices A data frame from [removeExistingInvoices()]
+#' @param sales A data frame from [readSales()]
+#'
+#' @returns
+#' The `invoices` tibble with the `Order Number` modified and an additional
+#' `Original Order Number` column added.
+#'
+#' @examples
+#' \dontrun{invoices <- replaceUsedInvoices(invoices, sales)}
+#'
+#' @importFrom dplyr mutate
 replaceUsedInvoices <- \(invoices, sales) {
-  # Maintain the original order number to add a note on the order,
-  # Increase from the largest existing invoice in QuickBooks because
-  # when you make an invoice in QuickBooks it will increase the invoice number
   invoices <- invoices |>
     dplyr::mutate(`Original Order Number` = `Order Number`,
                   `Order Number` =
@@ -61,7 +133,22 @@ replaceUsedInvoices <- \(invoices, sales) {
   return(invoices)
 }
 
-# Process invoices
+#' Process invoices
+#'
+#' Modifies the MyCustomBakes invoices by removing invoices that already exist
+#' in QuickBooks and modifies any invoice numbers that already exist.
+#'
+#' @param invoices A data frame from [readInvoices()]
+#' @param sales A data frame from [readSales()]
+#'
+#' @returns
+#' The `invoices` tibble with the `Order Number` modified and an additional
+#' `Original Order Number` column added.
+#'
+#' @examples
+#' \dontrun{invoices <- processInvoices(invoices, sales)}
+#'
+#' @export
 processInvoices <- \(invoices, sales) {
   invoices <- removeExistingInvoices(invoices = invoices,
                                      sales = sales)
@@ -70,7 +157,28 @@ processInvoices <- \(invoices, sales) {
   return(invoices)
 }
 
-# Invoice Payment
+#' Verification Invoice
+#'
+#' Creates a supplemental csv file to help you verify invoices in QuickBooks
+#'
+#' @param invoices A data frame from [processInvoices()]
+#' @param output_file A csv file to export the supplemental csv file to
+#' (Default: "0_invoice_payments.csv")
+#'
+#' @returns
+#' The `invoices` tibble with the `Order Number` modified and an additional
+#' `Original Order Number` column added.
+#' The data frame will be exported to output_file if the data frame is not
+#' empty.
+#'
+#' @examples
+#' \dontrun{invoice_verification <- verificationInvoice(invoices)}
+#'
+#' @importFrom here here
+#' @importFrom dplyr select rename
+#' @importFrom readr write_csv
+#'
+#' @export
 verificationInvoice <- \(invoices,
                          output_file = here::here("0_invoice_payments.csv")) {
   invoices <- invoices |> dplyr::select(
@@ -79,11 +187,26 @@ verificationInvoice <- \(invoices,
     `Payment Method`) |>
     dplyr::rename(`QuickBooks` = `Order Number`,
                   `MyCustomBakes` = `Original Order Number`)
-  readr::write_csv(invoices, output_file)
+  if(nrow(invoices) != 0) {
+    readr::write_csv(invoices, output_file)
+  }
   return(invisible(invoices))
 }
 
-# Join processed products to the invoice
+#' Join Invoice and Products
+#'
+#' Joins invoices and products back together.
+#'
+#' @param invoices A data frame from [processInvoices()]
+#' @param products A data frame from [getProducts()]
+#'
+#' @returns Returns the `invoices` data frame with the `items` column replaced
+#' with tibbles containing the products in that invoice.
+#'
+#' @examples
+#' \dontrun{invoices <- joinInvoiceProducts(invoices, products)}
+#'
+#' @importFrom dplyr select full_join join_by
 joinInvoiceProducts <- \(invoices, products) {
   # I could get away with just using cbind or dplyr::bind_cols, but joining
   # is safer in case either df ever gets ordered/sorted
@@ -93,7 +216,32 @@ joinInvoiceProducts <- \(invoices, products) {
   return(invoices)
 }
 
-# Expand Invoices
+#' Expands Invoices
+#'
+#' Expands invoices into having multiple rows for every product in its tibble.
+#'
+#' @param invoices A data frame from [processInvoices()]
+#' @param products A data frame from [getProducts()]
+#' @param dummy_product The name of the dummy product to use to record the
+#' actual invoices total.
+#'
+#' @returns Returns a data frame with the following columns:
+#' \itemize{
+#'  \item `InvoiceNo`
+#'  \item `Customer`
+#'  \item `InvoiceDate`
+#'  \item `DueDate`
+#'  \item `ItemAmount`
+#'  \item `Item(Product/Service)`
+#'  \item `ItemQuantity`
+#'  \item `ItemRate`
+#'  \item `ItemDescription`
+#' }
+#'
+#' @examples
+#' \dontrun{invoices <- expandInvoices(invoices, products)}
+#'
+#' @importFrom dplyr arrange
 expandInvoices <- \(invoices, products,
                     dummy_product = "MyCustomBakes Sale") {
   invoices <- joinInvoiceProducts(invoices, products)
@@ -120,7 +268,19 @@ expandInvoices <- \(invoices, products,
   return(new_invoice)
 }
 
-# Rename Items
+#' Rename Invoice Items
+#'
+#' Renames products in an invoice item to use QuickBooks safe names
+#'
+#' @param invoices A data frame from [expandInvoices()]
+#' @param rename_df A data frame from [renameProducts()]
+#'
+#' @returns The invoices data frame with the product names modified
+#'
+#' @examples
+#' \dontrun{invoices <- renameItems(invoices, rename_df)}
+#'
+#' @importFrom dplyr left_join join_by select rename
 renameItems <- \(invoices, rename_df) {
   invoices <- invoices |>
     dplyr::left_join(rename_df,
@@ -131,7 +291,39 @@ renameItems <- \(invoices, rename_df) {
   return(invoices)
 }
 
-# Create Invoices
+#' Create Invoices
+#'
+#' xxxxxxxxx
+#'
+#' @param invoices A data frame from [processInvoices()]
+#' @param products A data frame from [getProducts()]
+#' @param rename_df A data frame from [renameProducts()]
+#' @param dummy_product The name of the dummy product to use to record the
+#' actual invoices total.
+#' @param output_file A csv file to export a created products to
+#' (Default: "4_new_invoices.csv")
+#'
+#' @returns Returns a data frame with the following columns:
+#' \itemize{
+#'  \item `InvoiceNo`
+#'  \item `Customer`
+#'  \item `InvoiceDate`
+#'  \item `DueDate`
+#'  \item `ItemAmount`
+#'  \item `Item(Product/Service)`
+#'  \item `ItemQuantity`
+#'  \item `ItemRate`
+#'  \item `ItemDescription`
+#' }
+#' The data frame will be exported to output_file if the data frame is not
+#' empty.
+#'
+#' @examples
+#' \dontrun{invoices <- createInvoices(invoices, proc_products, rename_df)}
+#'
+#' @importFrom readr write_csv
+#'
+#' @export
 createInvoices <- \(invoices,
                     products,
                     rename_df,
@@ -141,6 +333,8 @@ createInvoices <- \(invoices,
                                  products = products,
                                  dummy_product = dummy_product)
   invoices <- renameItems(invoices, rename_df)
-  readr::write_csv(invoices, output_file)
+  if(nrow(invoices) != 0) {
+    readr::write_csv(invoices, output_file)
+  }
   return(invisible(invoices))
 }
