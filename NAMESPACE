@@ -14,24 +14,31 @@ export(readSales)
 export(removeQBCharacters)
 export(renameProducts)
 export(verificationInvoice)
-importFrom(dplyr,anti_join)
-importFrom(dplyr,arrange)
-importFrom(dplyr,distinct)
-importFrom(dplyr,filter)
-importFrom(dplyr,full_join)
-importFrom(dplyr,join_by)
-importFrom(dplyr,left_join)
-importFrom(dplyr,mutate)
-importFrom(dplyr,pull)
-importFrom(dplyr,rename)
-importFrom(dplyr,select)
+importFrom(dplyr,
+  anti_join,
+  arrange,
+  distinct,
+  filter,
+  full_join,
+  join_by,
+  left_join,
+  mutate,
+  pull,
+  rename,
+  select
+)
 importFrom(here,here)
-importFrom(readr,read_csv)
-importFrom(readr,write_csv)
+importFrom(lubridate,mdy)
+importFrom(readr,
+  read_csv,
+  write_csv
+)
 importFrom(readxl,read_xls)
-importFrom(stringr,regex)
-importFrom(stringr,str_match_all)
-importFrom(stringr,str_replace_all)
-importFrom(stringr,str_split)
-importFrom(stringr,str_trim)
+importFrom(stringr,
+  regex,
+  str_match_all,
+  str_replace_all,
+  str_split,
+  str_trim
+)
 importFrom(tibble,tibble)

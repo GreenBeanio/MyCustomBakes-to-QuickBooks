@@ -1,9 +1,9 @@
 # Load all source files
-purrr::walk(dir(here::here("R"), pattern = ".R", full.names = TRUE), source)
+#purrr::walk(dir(here::here("R"), pattern = ".R", full.names = TRUE), source)
 
 # Parameters
-start_date <- lubridate::floor_date(Sys.Date(), unit = "year")
-end_date <- lubridate::ceiling_date(Sys.Date(), unit = "year") - lubridate::days(1)
+start_date <- as.Date("2026-01-01") #lubridate::floor_date(Sys.Date(), unit = "year")
+end_date <- as.Date("2026-12-31") #lubridate::ceiling_date(Sys.Date(), unit = "year") - lubridate::days(1)
 
 product_income_account <- "Cookie Sales" #"Cookie Sales"
 account_detail_type <- "Sales of Product Income" #"Service/Fee Income"

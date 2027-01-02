@@ -60,6 +60,7 @@ readInvoices <- \(filename = here::here("invoices.csv"),
 #' @importFrom  here here
 #' @importFrom readxl read_xls
 #' @importFrom dplyr filter select mutate rename
+#' @importFrom lubridate mdy
 #'
 #' @export
 readSales <- \(filename = here::here("sales.xls")) {

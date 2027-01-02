@@ -7,10 +7,10 @@ Description: Converts MyCustomBake invoices into QuickBooks imports
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.2.3
 Imports: 
     dplyr,
     here,
+    lubridate,
     readr,
     readxl,
     stringr,
@@ -19,3 +19,4 @@ Config/Needs/Dev:
     devtools,
     usethis,
     microbenchmark
+Config/roxygen2/version: 8.1.2
