@@ -1,0 +1,12 @@
+^renv$
+^renv\.lock$
+^MyCustomBaketoQuickBooks\.Rproj$
+^\.Rproj\.user$
+^.*customers.xls$
+^.*customers.csv$
+^.*invoices.csv$
+^.*products.csv$
+^.*accounts.csv$
+^.*sales.xls$
+^.*invoice_payments.csv$
+^LICENSE\.md$

@@ -1,0 +1,21 @@
+Package: MyCustomBaketoQuickBooks
+Title: Convert MyCustomBake to QuickBooks
+Version: 0.0.0.9000
+Authors@R: 
+    person(given = "Garrett", family = "Johnson", email = "pingujohnson@gmail.com", role = c("aut", "cre"))
+Description: Converts MyCustomBake invoices into QuickBooks imports
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.2.3
+Imports: 
+    dplyr,
+    here,
+    readr,
+    readxl,
+    stringr,
+    tibble
+Config/Needs/Dev:
+    devtools,
+    usethis,
+    microbenchmark
